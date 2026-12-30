@@ -1,184 +1,153 @@
 ---
-const newsItems = [
+// News and publications in one list. Newest first: add a new item at the top.
+// "title", "authors", "links" and "note" are optional, so a plain news line works too.
+const items = [
 	{
-		title: "Understanding XR-Supported Creative Collaboration through a Domain-Specific Lens",
-		date: "2025",
-		category: "Publication",
-		description: "Poster presentation at HCIK 2025"
+		date: "Dec 2026",
+		news: "Paper accepted to CHI 2027",
+		title: "“I am the Link”: Anchoring Annotations Across Hardware and Code for Situated Circuit Documentation and Exploration",
+		authors: ["Haeri Kim*", "Heeji Kim*", "Sohyeon Yu", "Raf Ramakers", "Andrea Bianchi"],
+		note: "* Equal contribution"
 	},
 	{
-		title: "Techno-Art Capstone Project Grand Prize",
-		date: "2022",
-		category: "Award",
-		description: "Recognized for excellence in technology and art integration"
+		date: "Dec 2026",
+		news: "Artwork at NeurIPS 2026 Creative AI Track",
+		title: "Transcendent Contact: Expanding Creative Agency Through AI Hallucination",
+		authors: ["Hyeyeon Seo*", "Tae-Hyun Lee*", "Haeri Kim*", "Minhyeok Seo*", "Tak Yeon Lee"],
+		note: "* Equal contribution",
+		links: [
+			{ label: "Project", href: "/portfolio/projects/transcendent-contact" },
+			{ label: "OpenReview", href: "https://openreview.net/forum?id=hmFew1sLA2" }
+		]
 	},
 	{
-		title: "Underwood Inside Program Scholarship",
-		date: "2020",
-		category: "Recognition",
-		description: "Selected for interdisciplinary mentorship sessions"
-	},
-	{
-		title: "Social Impact Bootcamp in Tanzania",
-		date: "2019",
-		category: "Impact",
-		description: "Designed solutions using design thinking methodology to address women's hygiene issues"
+		date: "Dec 2026",
+		news: "Demo at SCF 2026, Tokyo",
+		title: "ModuFold: Semantic Authoring of Origamic Architecture",
+		authors: ["Guhn Lee*", "Jaewon You*", "Haeri Kim", "Andrea Bianchi"],
+		note: "* Equal contribution",
+		links: [
+			{ label: "PDF", href: "https://make.kaist.ac.kr/files/2026/LeeGuhn_ModuFold_SCF26.pdf" },
+			{ label: "DOI", href: "https://doi.org/10.1145/3828643.3858022" }
+		]
 	}
 ];
+const isMe = (name) => name.replace("*", "") === "Haeri Kim";
 ---
 
-<section id="news" class="news-section">
-	<div class="container">
-		<div class="section-header reveal">
-			<span class="pill-label">News & Recognition</span>
-		</div>
-
-		<div class="section-heading-row reveal">
-			<div class="heading-col">
-				<h2>AWARDS & ACHIEVEMENTS</h2>
-			</div>
-		</div>
-
-		<div class="news-list">
-			{newsItems.map((item, index) => (
-				<div class="news-row reveal" style={`transition-delay: ${index * 100}ms`}>
-					<div class="news-date">
-						<span class="date-text">{item.date}</span>
+<section id="news" class="section">
+	<div class="card">
+		<h2 class="block-heading">News &amp; Publications</h2>
+		<ul class="item-list">
+			{items.map(item => (
+				<li class="item">
+					<span class="item-date">{item.date}</span>
+					<div>
+						<p class="item-news">{item.news}</p>
+						{item.title && <h3 class="item-title">{item.title}</h3>}
+						{item.authors && (
+							<p class="item-authors">
+								{item.authors.map((a, i) => (
+									<Fragment>{isMe(a) ? <strong>{a}</strong> : a}{i < item.authors.length - 1 ? ", " : ""}</Fragment>
+								))}
+							</p>
+						)}
+						{(item.links || item.note) && (
+							<p class="item-meta">
+								{item.links?.map(l => (
+									<a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noopener">{l.label} {l.href.startsWith("http") ? "↗" : "→"}</a>
+								))}
+								{item.note && <span>{item.note}</span>}
+							</p>
+						)}
 					</div>
-					<div class="news-category-col">
-						<span class="news-category">{item.category}</span>
-					</div>
-					<div class="news-content">
-						<h3>{item.title}</h3>
-						<p>{item.description}</p>
-					</div>
-				</div>
+				</li>
 			))}
-		</div>
+		</ul>
 	</div>
 </section>
 
 <style>
-	.news-section {
-		padding: 6rem 0;
+	.section { padding: 0.5rem 0; }
+
+	.card {
+		background: var(--color-card);
+		border-radius: 24px;
+		padding: 1.75rem;
+		transition: background-color 0.25s ease;
 	}
 
-	.section-header {
-		margin-bottom: 1.5rem;
-	}
-
-	.pill-label {
-		display: inline-block;
-		padding: 0.35rem 1rem;
-		border: 1px solid var(--color-border);
-		border-radius: 100px;
-		font-size: 0.7rem;
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--color-text-muted);
-	}
-
-	.section-heading-row {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 3rem;
-		margin-bottom: 2rem;
-	}
-
-	.heading-col h2 {
-		font-family: var(--font);
-		font-size: 2rem;
-		font-weight: 700;
-		color: var(--color-text);
-		letter-spacing: -0.03em;
-		line-height: 1.2;
-		text-transform: uppercase;
-	}
-
-	.desc-col p {
-		font-size: 0.9rem;
-		color: var(--color-text-secondary);
-		line-height: 1.7;
-	}
-
-	.news-list {
-		border-top: 1px solid var(--color-border);
-	}
-
-	.news-row {
-		display: grid;
-		grid-template-columns: 120px 200px 1fr;
-		align-items: center;
-		padding: 2rem 0;
-		border-bottom: 1px solid var(--color-border);
-		gap: 2rem;
-		transition: background-color 0.2s ease;
-	}
-
-	.news-date {
-		display: flex;
-		align-items: center;
-	}
-
-	.date-text {
-		font-family: var(--font);
-		font-size: 0.95rem;
-		color: var(--color-text-muted);
-		font-weight: 500;
-	}
-
-	.news-category-col {
-		display: flex;
-		align-items: center;
-	}
-
-	.news-category {
-		font-size: 0.85rem;
+	.block-heading {
+		font-family: var(--font-body);
+		font-size: 0.65rem;
 		font-weight: 600;
-		text-transform: uppercase;
 		letter-spacing: 0.08em;
-		color: var(--color-text-secondary);
-	}
-
-	.news-content {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-	}
-
-	.news-content h3 {
-		font-size: 1.1rem;
-		font-weight: 700;
+		text-transform: uppercase;
 		color: var(--color-text);
+		margin-bottom: 1.25rem;
 	}
 
-	.news-content p {
-		font-size: 0.85rem;
-		color: var(--color-text-secondary);
-		line-height: 1.5;
+	.item-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+
+	.item {
+		display: grid;
+		grid-template-columns: 5.5rem 1fr;
+		gap: 1rem;
+		padding: 1rem;
+		background: var(--color-card-muted);
+		border-radius: 16px;
+		transition: background-color 0.25s ease;
 	}
 
-	@media (max-width: 768px) {
-		.section-heading-row {
-			grid-template-columns: 1fr;
-			gap: 1.5rem;
-			margin-bottom: 3rem;
-		}
+	.item-date {
+		font-family: var(--font-body);
+		font-size: 0.82rem;
+		color: var(--color-text-muted);
+		line-height: 1.55;
+	}
 
-		.heading-col h2 {
-			font-size: 1.5rem;
-		}
+	.item-news {
+		font-size: 0.82rem;
+		font-weight: 600;
+		line-height: 1.55;
+		color: var(--color-accent-cyan);
+		margin-bottom: 0.25rem;
+	}
 
-		.news-row {
-			grid-template-columns: 1fr;
-			gap: 0.5rem;
-			padding: 1.5rem 0;
-			align-items: flex-start;
-		}
+	.item-title {
+		font-family: var(--font-body);
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: var(--color-text-title);
+		line-height: 1.4;
+		letter-spacing: -0.01em;
+		margin-bottom: 0.35rem;
+	}
 
-		.news-content h3 {
-			font-size: 1rem;
-		}
+	.item-authors { font-size: 0.82rem; line-height: 1.55; color: var(--color-text-desc); }
+	.item-authors strong { font-weight: 600; color: var(--color-text); }
+
+	.item-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.9rem;
+		margin-top: 0.3rem;
+		font-size: 0.75rem;
+		line-height: 1.55;
+		color: var(--color-text-muted);
+	}
+
+	.item-meta a { color: var(--color-text); transition: color 0.2s; }
+	.item-meta a:hover { color: var(--color-accent-cyan); }
+
+	@media (max-width: 600px) {
+		.card { padding: 1rem; }
+		.block-heading { font-size: 0.6rem; }
+		.item { grid-template-columns: 1fr; gap: 0.25rem; padding: 0.75rem; }
+		.item-date { font-size: 0.72rem; }
+		.item-news { font-size: 0.75rem; }
+		.item-title { font-size: 0.85rem; }
+		.item-authors { font-size: 0.75rem; }
+		.item-meta { font-size: 0.7rem; }
 	}
 </style>
