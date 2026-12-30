@@ -253,7 +253,11 @@ const classProjects = [
 		width: 100%;
 		z-index: 100;
 		padding: 0.75rem 1rem;
+		background: var(--color-bg);
 	}
+
+	/* A transform left on <body> would make the fixed bar scroll away with the page. */
+	:global(body.loaded) { transform: none; }
 
 	.nav-box {
 		background: var(--color-card);
@@ -281,9 +285,13 @@ const classProjects = [
 	.tab.active { background: var(--color-accent-cyan); color: var(--color-on-accent); }
 
 	/* SECTIONS */
-	.section { padding: 0.5rem 0; }
+	.section { padding: 1.5rem 0; }
+	:global(#news.section) { padding: 1.5rem 0; }
+	:global(#news .card) { padding: 2.25rem; }
+	:global(#news .item-list) { gap: 1rem; }
+	:global(#news .item) { padding: 1.25rem; }
 	.tab-group { flex-wrap: nowrap; }
-	:global(#news), #work { scroll-margin-top: 3.75rem; }
+	:global(#news), #work, #contact { scroll-margin-top: 3.25rem; }
 
 	/* Must clear the fixed nav: 0.75rem nav padding + 44px pill = 3.5rem.
 	   Anything less and the white pill sits flush on the white card. */
@@ -293,7 +301,7 @@ const classProjects = [
 	.card {
 		background: var(--color-card);
 		border-radius: 24px;
-		padding: 1.75rem;
+		padding: 2.25rem;
 		transition: background-color 0.25s ease;
 	}
 
@@ -317,7 +325,7 @@ const classProjects = [
 	}
 
 	/* BIO */
-	.bio-card { margin-top: 0.5rem; }
+	.bio-card { margin: 1.5rem 0; }
 
 	.bio-section {
 		margin-top: 0;
@@ -403,7 +411,7 @@ const classProjects = [
 	.proj-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.6rem;
+		gap: 1rem;
 	}
 
 	.proj-card {
@@ -510,11 +518,15 @@ const classProjects = [
 
 	@media (max-width: 600px) {
 		/* Nav - scroll with page on mobile */
-		.nav { position: static; padding: 0.6rem 0; }
+		.nav { padding: 0.6rem 0; }
 		.page-wrap { padding: 0 0.75rem; }
 		.page { padding: 0 0.75rem; }
 		.tab { font-size: 0.78rem; }
-		.info-section { padding-top: 0.5rem; }
+		.info-section { padding-top: 4.25rem; }
+		.section { padding: 1rem 0; }
+		:global(#news.section) { padding: 1rem 0; }
+		.bio-card { margin: 1rem 0; }
+		:global(#news .card) { padding: 1.25rem; }
 
 		/* Card padding */
 		.card { padding: 1rem; }
