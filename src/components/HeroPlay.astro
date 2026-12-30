@@ -1,0 +1,123 @@
+---
+// Small interactions for "touching", "trying" and "making" in the top sentence.
+---
+
+<p class="hero-hint" aria-live="polite">Try the three highlighted words.</p>
+
+<script>
+	const tips: Record<string, string> = {
+		touching: 'Run over it. The letters give way.',
+		trying: 'Pull a letter out. It springs back, so try again.',
+		making: 'Tap to stitch it. Tap again to unpick.'
+	};
+	type Letter = { el: HTMLElement; k: string; x: number; y: number; vx: number; vy: number; s: number; held: boolean };
+	const hint = document.querySelector('.hero-hint')!;
+	const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const words: Record<string, HTMLElement> = {};
+	const letters: Letter[] = [];
+
+	document.querySelectorAll<HTMLElement>('.hero-text .w').forEach(w => {
+		const k = w.dataset.k!;
+		const text = w.textContent!;
+		words[k] = w;
+		// Screen readers get the whole word; the separate letters are only visual.
+		w.textContent = '';
+		const sr = document.createElement('span');
+		sr.className = 'sr';
+		sr.textContent = text;
+		w.appendChild(sr);
+		[...text].forEach(c => {
+			const el = document.createElement('i');
+			el.textContent = c;
+			el.setAttribute('aria-hidden', 'true');
+			w.appendChild(el);
+			letters.push({ el, k, x: 0, y: 0, vx: 0, vy: 0, s: 1, held: false });
+		});
+		w.addEventListener('pointerenter', () => (hint.textContent = tips[k]));
+	});
+
+	const stitches = document.createElement('span');
+	stitches.className = 'stitches';
+	for (let n = 0; n < 8; n++) {
+		const b = document.createElement('b');
+		b.style.transitionDelay = `${n * 90}ms`;
+		stitches.appendChild(b);
+	}
+	words.making.appendChild(stitches);
+
+	let pointer: { x: number; y: number } | null = null;
+	let drag: { l: Letter; ox: number; oy: number } | null = null;
+	let raf = 0;
+	const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+	function tick() {
+		raf = 0;
+		let busy = false;
+		for (const l of letters) {
+			let tx = 0, ty = 0, ts = 1;
+			if (l.k === 'touching' && pointer && !calm) {
+				const r = l.el.getBoundingClientRect();
+				const dx = r.left + r.width / 2 - l.x - pointer.x;
+				const dy = r.top + r.height / 2 - l.y - pointer.y;
+				const d = Math.hypot(dx, dy), R = 55;
+				if (d < R) { const f = 1 - d / R; tx = (dx / (d || 1)) * f * 12; ty = f * 14; ts = 1 - f * 0.4; }
+			}
+			if (l.held) busy = true;
+			else {
+				l.vx = (l.vx + (tx - l.x) * 0.14) * 0.78;
+				l.vy = (l.vy + (ty - l.y) * 0.14) * 0.78;
+				l.x += l.vx;
+				l.y += l.vy;
+			}
+			l.s += (ts - l.s) * 0.2;
+			if (Math.abs(l.vx) + Math.abs(l.vy) + Math.abs(tx - l.x) + Math.abs(ty - l.y) + Math.abs(ts - l.s) > 0.05) busy = true;
+			l.el.style.transform = `translate(${l.x.toFixed(2)}px, ${l.y.toFixed(2)}px) scaleY(${l.s.toFixed(3)})`;
+		}
+		if (busy) run();
+	}
+
+	window.addEventListener('pointermove', e => {
+		pointer = { x: e.clientX, y: e.clientY };
+		if (drag) { drag.l.x = e.clientX - drag.ox; drag.l.y = e.clientY - drag.oy; }
+		run();
+	});
+	document.documentElement.addEventListener('pointerleave', () => { pointer = null; run(); });
+	words.trying.addEventListener('pointerdown', e => {
+		const l = letters.find(l => l.el === e.target);
+		if (!l) return;
+		e.preventDefault();
+		l.held = true;
+		drag = { l, ox: e.clientX - l.x, oy: e.clientY - l.y };
+		run();
+	});
+	const drop = () => { if (drag) { drag.l.held = false; drag = null; } run(); };
+	window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') pointer = null; drop(); });
+	window.addEventListener('pointercancel', () => { pointer = null; drop(); });
+
+	const sew = () => {
+		words.making.classList.toggle('sewn');
+		if (calm) return;
+		letters.filter(l => l.k === 'making').forEach((l, n) => setTimeout(() => { l.vy -= 5; run(); }, n * 90));
+	};
+	words.making.addEventListener('click', sew);
+	words.making.tabIndex = 0;
+	words.making.addEventListener('keydown', e => {
+		if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sew(); }
+	});
+
+	// One small wave on load so visitors notice the words move.
+	if (!calm) document.fonts.ready.then(() => letters.forEach((l, n) => setTimeout(() => { l.vy -= 4; run(); }, 900 + n * 35)));
+</script>
+
+<style is:global>
+	.hero-text .nw { white-space: nowrap; }
+	.hero-text .w { display: inline-block; white-space: nowrap; position: relative; color: var(--color-accent-muted); cursor: pointer; user-select: none; -webkit-user-select: none; }
+	.hero-text .w i { display: inline-block; font-style: normal; will-change: transform; }
+	.hero-text .w[data-k="touching"], .hero-text .w[data-k="trying"] { touch-action: none; }
+	.hero-text .w[data-k="trying"] { cursor: grab; }
+	.hero-text .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.hero-text .stitches { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; pointer-events: none; }
+	.hero-text .stitches b { width: 7px; height: 2px; border-radius: 2px; background: var(--color-accent-muted); opacity: 0; transform: rotate(-35deg) scale(0.3); transition: opacity 0.15s, transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1); }
+	.hero-text .w.sewn .stitches b { opacity: 1; transform: rotate(-18deg) scale(1); }
+	.hero-hint { font-family: var(--font-body); font-size: 0.75rem; color: var(--color-text-muted); line-height: 1.5; }
+</style>
