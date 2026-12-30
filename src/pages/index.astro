@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import News from '../components/News.astro';
 
 const projects = [
 	{
@@ -73,6 +74,7 @@ const classProjects = [
 			<div class="nav-box">
 				<div class="tab-group">
 					<a href="#info" class="tab active">Info</a>
+					<a href="#news" class="tab">News</a>
 					<a href="#work" class="tab">Work</a>
 					<a href="#contact" class="tab">Contact</a>
 				</div>
@@ -90,6 +92,9 @@ const classProjects = [
 				<h1 class="hero-text">Haeri Kim is an MS student in Human-Computer Interaction at KAIST Make Lab. She loves turning emerging technologies into tangible experiences that people can see, touch, and understand.</h1>
 			</div>
 		</section>
+
+		<!-- NEWS & PUBLICATIONS -->
+		<News />
 
 		<!-- WORK -->
 		<section id="work" class="section">
@@ -208,19 +213,20 @@ const classProjects = [
 		});
 	});
 
+	// Highlight the last section whose top has reached the area under the nav.
 	const tabs = document.querySelectorAll<HTMLAnchorElement>('.tab');
-	const observer = new IntersectionObserver((entries) => {
-		entries.forEach(entry => {
-			if (entry.isIntersecting) {
-				tabs.forEach(t => t.classList.remove('active'));
-				document.querySelector(`.tab[href="#${entry.target.id}"]`)?.classList.add('active');
-			}
+	const ids = ['info','news','work','contact'];
+	const spy = () => {
+		let current = ids[0];
+		ids.forEach(id => {
+			const el = document.getElementById(id);
+			if (el && el.getBoundingClientRect().top <= 120) current = id;
 		});
-	}, { threshold: 0.3 });
-	['info','work','contact'].forEach(id => {
-		const el = document.getElementById(id);
-		if (el) observer.observe(el);
-	});
+		if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = 'contact';
+		tabs.forEach(t => t.classList.toggle('active', t.hash === '#' + current));
+	};
+	window.addEventListener('scroll', spy, { passive: true });
+	spy();
 </script>
 
 <style>
@@ -274,6 +280,8 @@ const classProjects = [
 
 	/* SECTIONS */
 	.section { padding: 0.5rem 0; }
+	.tab-group { flex-wrap: nowrap; }
+	:global(#news), #work { scroll-margin-top: 3.75rem; }
 
 	/* Must clear the fixed nav: 0.75rem nav padding + 44px pill = 3.5rem.
 	   Anything less and the white pill sits flush on the white card. */
