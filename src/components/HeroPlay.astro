@@ -2,13 +2,13 @@
 // Small interactions for "touching", "trying" and "making" in the top sentence.
 ---
 
-<p class="hero-hint" aria-live="polite">Try the three highlighted words.</p>
+<p class="hero-hint" aria-live="polite">Go on, play with the blue words.</p>
 
 <script>
 	const tips: Record<string, string> = {
-		touching: 'Run over it. The letters give way.',
-		trying: 'Pull a letter out. It springs back, so try again.',
-		making: 'Tap to stitch it. Tap again to unpick.'
+		touching: 'Give it a poke. Squishy, right?',
+		trying: 'Yank a letter out. It bounces right back.',
+		making: 'Tap to stitch it up. Tap again to undo.'
 	};
 	type Letter = { el: HTMLElement; k: string; x: number; y: number; vx: number; vy: number; s: number; held: boolean };
 	const hint = document.querySelector('.hero-hint')!;
